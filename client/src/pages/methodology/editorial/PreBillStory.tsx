@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { MethodologyHeader } from "./MethodologyHeader";
-import {
-  BODY, INK, CaseHero, ProofCard, RecordPair, RecordHead, Num, Gap, Mark, SoWhat, WhyOnly, Guardrails, NextUp, reveal,
-  type SoWhatRow,
-} from "./caseKit";
+import { BODY, INK, LABEL, CaseHero, Num, SoWhat, WhyOnly, Guardrails, NextUp, reveal, type SoWhatRow } from "./caseKit";
 
 interface Props {
   onBack: () => void;
@@ -16,10 +13,11 @@ interface Props {
 /**
  * The Case · Pre-Bill.
  *
- * Shown the way a CDI or coding lead already thinks about it: a pre-bill
- * queue. Most stays match and are ready. One is open, with what was coded on
- * the left and what the record supports on the right, each finding paired with
- * the note it came from. One more is flagged for a present-on-admission check.
+ * One stay, told in three moves, with the punchline in the largest type on the
+ * page: the DRG it was coded to, the DRG the record supports, and the two chart
+ * lines that make the difference. Replaced a pre-bill queue screen (table,
+ * account numbers, radio circles, Hold/Query/Release buttons) that read as admin
+ * software rather than an argument.
  *
  * COPY RULES, because this page is read by people who will hold us to it:
  *  - Verbs are observational: compares, shows, assesses. Never finds,
@@ -38,7 +36,7 @@ interface Props {
  * on chronic systolic heart failure as principal and adding acute respiratory
  * failure with hypoxia (an MCC) as a secondary supports DRG 291. A stage 3
  * pressure injury is a hospital-acquired condition category, so its POA status
- * matters to HAC reporting.
+ * matters to HAC reporting (it now lives in the so-what rows, not the card).
  */
 
 const ROWS: SoWhatRow[] = [
@@ -55,7 +53,7 @@ const ROWS: SoWhatRow[] = [
     domain: "Workforce",
   },
   {
-    m: 3,
+    m: null,
     h: "Present on admission, checked.",
     b: "Helps teams assess whether a condition was present on admission, which affects hospital-acquired condition reporting.",
     domain: "Quality",
@@ -70,66 +68,34 @@ const GUARDRAILS = [
 
 const FLOW = ["Admission", "Notes", "Discharge", "Coding", "Pre-Bill", "Submission"];
 
-type QueueRow = { acct: string; date: string; coded: string; codedSub: string; supports: string; supportsSub: string; status: "review" | "ready" | "poa" };
-
-const OPEN: QueueRow = {
-  acct: "#48213", date: "Nov 2",
-  coded: "DRG 293", codedSub: "Heart failure, without CC or MCC",
-  supports: "DRG 291", supportsSub: "Heart failure, with MCC",
-  status: "review",
-};
-const REST: QueueRow[] = [
-  { acct: "#48207", date: "Nov 2", coded: "DRG 470", codedSub: "Major joint replacement", supports: "DRG 470", supportsSub: "Matches", status: "ready" },
-  { acct: "#48199", date: "Nov 1", coded: "DRG 871", codedSub: "Sepsis with MCC", supports: "DRG 871", supportsSub: "Matches", status: "poa" },
-  { acct: "#48190", date: "Nov 1", coded: "DRG 190", codedSub: "COPD with MCC", supports: "DRG 190", supportsSub: "Matches", status: "ready" },
+const CODED_DX = ["Heart failure, unspecified", "Essential hypertension", "Type 2 diabetes"];
+const SUPPORTED_DX: { m?: number; dx: string }[] = [
+  { m: 1, dx: "Acute on chronic systolic heart failure" },
+  { m: 2, dx: "Acute respiratory failure with hypoxia" },
+  { dx: "Essential hypertension" },
+  { dx: "Type 2 diabetes" },
 ];
 
-const STATUS: Record<QueueRow["status"], { text: string; cls: string }> = {
-  review: { text: "Review", cls: "text-[#EA2C00]" },
-  ready: { text: "Ready", cls: "text-[#5F7A55]" },
-  poa: { text: "POA check", cls: "text-[#1A1A1A]" },
-};
-
-// One column template for every queue row so the open case and the rest line up.
-const COLS = "sm:grid sm:grid-cols-[76px_96px_1fr_1fr_86px] gap-x-4 items-center";
-
-function Row({ r, open = false }: { r: QueueRow; open?: boolean }) {
-  const frame = open ? "bg-[#FFF8F5] border border-[#F3C2B3] rounded-t-[16px]" : "border-t border-[#E8E2DA]";
-  const status = <span className={`text-[10.5px] font-extrabold tracking-[0.06em] uppercase ${STATUS[r.status].cls}`}>{STATUS[r.status].text}</span>;
-  const drg = (code: string, sub: string) => (
-    <span>
-      <span className={`block font-bold ${INK}`}>{code}</span>
-      <span className="block text-[12px] text-[#6E6157]">{sub}</span>
-    </span>
-  );
-  return (
-    <div className={`px-4 py-3 text-[13.5px] ${frame}`}>
-      {/* wide: one row of five columns */}
-      <div className={`hidden ${COLS}`}>
-        <span className={`font-bold ${INK}`}>{r.acct}</span>
-        <span className={BODY}>{r.date}</span>
-        {drg(r.coded, r.codedSub)}
-        {drg(r.supports, r.supportsSub)}
-        {status}
-      </div>
-      {/* narrow: account and status on top, coded beside supported below */}
-      <div className="sm:hidden">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className={`font-bold ${INK}`}>{r.acct} <span className={`font-normal ${BODY}`}>· {r.date}</span></span>
-          {status}
-        </div>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <div><div className="text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#443A32] mb-0.5">Coded</div>{drg(r.coded, r.codedSub)}</div>
-          <div><div className="text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#443A32] mb-0.5">Supports</div>{drg(r.supports, r.supportsSub)}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
+/** The chart lines behind each added diagnosis; `hl` is the phrase that carries it. */
+const EVIDENCE: { m: number; day: string; note: string; pre: string; hl: string; post: string; why: string }[] = [
+  {
+    m: 1, day: "Day 1", note: "H&P",
+    pre: "Known cardiomyopathy, ", hl: "EF 25% on echo, presenting in acute decompensation", post: ". Started IV diuresis.",
+    why: "Specifies the heart failure as acute on chronic systolic",
+  },
+  {
+    m: 2, day: "Day 1", note: "Progress note",
+    pre: "Increased work of breathing, ", hl: "SpO2 86% on room air, started on BiPAP", post: ".",
+    why: "Supports acute respiratory failure with hypoxia, an MCC",
+  },
+];
 
 export default function PreBillStory({ onBack, onHome, onNumbers }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const hover = { active, setActive };
+  const on = (m?: number) => m !== undefined && active === m;
+  const bind = (m?: number) =>
+    m === undefined ? {} : { onMouseEnter: () => setActive(m), onMouseLeave: () => setActive(null) };
 
   return (
     <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#565250] antialiased" data-testid="prebill-story">
@@ -142,77 +108,85 @@ export default function PreBillStory({ onBack, onHome, onNumbers }: Props) {
           lede="After discharge, coders turn the record into the diagnoses and DRG on the claim. When the coding misses what the stay documented, it surfaces weeks later as a denial, a rebill or a lower quality score."
         />
 
-        <ProofCard
-          label="The pre-bill queue, before anything is submitted"
-          testId="prebill-proof"
-          caption={<>Every stay checked against its own record <b className={`font-bold ${INK}`}>before the claim leaves</b>. CDI and coding decide what happens next.</>}
-        >
-          <div>
-            <div className={`hidden ${COLS} px-4 pb-2.5 text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#443A32]`}>
-              <span>Account</span><span>Discharged</span><span>Coded</span><span>The record supports</span><span>Status</span>
-            </div>
-            <Row r={OPEN} open />
+        {/* one stay, before the claim leaves */}
+        <div className="mt-12 border border-[#E8E2DA] rounded-[28px] overflow-hidden" data-testid="prebill-proof">
+          <div className="px-5 sm:px-9 py-[22px] flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E8E2DA]">
+            <span className={LABEL}>One stay, before the claim leaves</span>
+            <span className={`text-[13.5px] ${BODY}`}><b className={`font-bold ${INK}`}>Heart failure admission</b> · 4 days · discharged Nov 2</span>
           </div>
 
-          {/* the open case: coded vs supported, with the note behind each finding */}
-          <div className="border border-t-0 border-[#F3C2B3] rounded-b-[18px] bg-[#FFF8F5] p-4 sm:p-5">
-            <RecordPair
-              before={
-                <div className="rounded-[18px] bg-white border border-[#E8E2DA] px-5 py-5">
-                  <RecordHead title="What was coded" sub="From the discharge summary" />
-                  {["Heart failure, unspecified", "Essential hypertension", "Type 2 diabetes"].map((d) => (
-                    <div key={d} className="mb-2 flex items-center gap-3 rounded-[12px] border border-[#E8E2DA] px-3.5 py-2.5">
-                      <span className="w-[18px] h-[18px] rounded-full border-[1.5px] border-[#CDBDA8] flex-none" aria-hidden="true" />
-                      <span className={`text-[14px] font-semibold ${INK}`}>{d}</span>
-                    </div>
-                  ))}
-                  <Gap m={1} {...hover} testId="prebill-gap-1">Specificity documented, not coded</Gap>
-                  <Gap m={2} {...hover} testId="prebill-gap-2">Documented, not coded</Gap>
-                </div>
-              }
-              after={
-                <div className="rounded-[18px] bg-white border border-[#F3C2B3] px-5 py-5">
-                  <RecordHead title="What the record supports" sub="With the evidence behind each one" abridge />
-                  <motion.div {...reveal(0)}>
-                    <Mark m={1} {...hover} className="mb-2 border border-[#E8E2DA] px-3.5 py-2.5">
-                      <div className={`flex items-center gap-2 text-[14px] font-bold ${INK}`}><Num n={1} />Acute on chronic systolic heart failure</div>
-                      <div className={`text-[12.5px] ${BODY} mt-1`}>Day 1 H&amp;P: <span className={INK}>&ldquo;EF 25%, started IV diuresis&rdquo;</span></div>
-                    </Mark>
-                  </motion.div>
-                  <motion.div {...reveal(1)}>
-                    <Mark m={2} {...hover} className="mb-2 border border-[#E8E2DA] px-3.5 py-2.5">
-                      <div className={`flex items-center gap-2 text-[14px] font-bold ${INK}`}><Num n={2} />Acute respiratory failure with hypoxia</div>
-                      <div className={`text-[12.5px] ${BODY} mt-1`}>Day 1 progress note: <span className={INK}>&ldquo;SpO2 86% on room air, started BiPAP&rdquo;</span></div>
-                    </Mark>
-                  </motion.div>
-                  <motion.div {...reveal(2)} className="mt-3 flex flex-wrap gap-2">
-                    <span className="inline-flex rounded-[9px] bg-[#1A1A1A] text-white text-[12.5px] font-bold px-3 py-[7px]">Hold for CDI</span>
-                    <span className={`inline-flex rounded-[9px] border border-[#E8E2DA] bg-white text-[12.5px] font-bold px-3 py-[7px] ${INK}`}>Send query</span>
-                    <span className={`inline-flex rounded-[9px] border border-[#E8E2DA] bg-white text-[12.5px] font-bold px-3 py-[7px] ${INK}`}>Release</span>
-                  </motion.div>
-                </div>
-              }
-            />
-          </div>
-
-          <div className="mt-1">
-            {REST.map((r) => (
-              <div key={r.acct}>
-                <Row r={r} />
-                {r.status === "poa" && (
-                  <div className="px-2 sm:px-4 pb-3">
-                    <Mark m={3} {...hover} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border border-[#E8E2DA] px-3.5 py-2.5 text-[13.5px]">
-                      <span className={`flex items-center gap-2 font-bold ${INK}`}><Num n={3} />Pressure injury, sacrum, stage 3</span>
-                      <span className={BODY}>
-                        Day 1 H&amp;P: <span className={INK}>&ldquo;sacral wound noted on arrival from the facility&rdquo;</span>. Documented as present on admission.
-                      </span>
-                    </Mark>
-                  </div>
-                )}
+          {/* the flip: coded DRG to supported DRG */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_90px_1fr] items-start gap-y-5 px-5 sm:px-9 pt-11 pb-10">
+            <motion.div {...reveal(0)}>
+              <div className={`${LABEL} mb-3.5`}>Coded from the discharge summary</div>
+              <div className="font-abridge text-[64px] sm:text-[88px] leading-[0.95] text-[#B8AC9C]">DRG 293</div>
+              <div className={`text-[16px] ${BODY} mt-3`}>Heart failure, without CC or MCC</div>
+              <div className={`mt-[22px] text-[14.5px] leading-[1.9] ${BODY}`}>
+                {CODED_DX.map((d) => <div key={d}>{d}</div>)}
               </div>
+            </motion.div>
+            <motion.div {...reveal(1)} className="flex justify-center md:pt-12" aria-hidden="true">
+              <svg viewBox="0 0 54 54" className="w-[54px] h-[54px] rotate-90 md:rotate-0" fill="none" stroke="#B39F87" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 27h32M33 18l9 9-9 9" />
+              </svg>
+            </motion.div>
+            <motion.div {...reveal(1)}>
+              <div className="text-[11px] font-extrabold tracking-[0.1em] uppercase text-[#EA2C00] mb-3.5">What the record supports</div>
+              <div className="font-abridge text-[64px] sm:text-[88px] leading-[0.95] text-[#EA2C00]">DRG 291</div>
+              <div className={`text-[16px] font-semibold ${INK} mt-3`}>Heart failure, with MCC</div>
+              <div className="mt-[22px] text-[14.5px] leading-[1.9]">
+                {SUPPORTED_DX.map((d) => (
+                  <div
+                    key={d.dx}
+                    {...bind(d.m)}
+                    className={d.m ? `-ml-1 px-1 rounded-[6px] font-bold ${INK} flex items-center gap-2 transition-colors ${on(d.m) ? "bg-[#FDE7DF]" : ""}` : BODY}
+                    data-testid={d.m ? `prebill-dx-${d.m}` : undefined}
+                  >
+                    {d.m && <Num n={d.m} />}
+                    {d.dx}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* where it says so in the chart */}
+          <div className="bg-[#F6F1EA] px-5 sm:px-9 pt-8 pb-9">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+              <span className={LABEL}>Where it says so in the chart</span>
+              <span className={`text-[13px] ${BODY} hidden sm:inline`}>Hover a line to see what it changes</span>
+            </div>
+            {EVIDENCE.map((e, i) => (
+              <motion.div
+                key={e.m}
+                {...reveal(2 + i)}
+                {...bind(e.m)}
+                className={`grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-x-7 gap-y-2 items-baseline py-[18px] ${i > 0 ? "border-t border-[#E6DCCE]" : "pt-0"}`}
+                data-testid={`prebill-evidence-${e.m}`}
+              >
+                <div className="text-[10.5px] font-extrabold tracking-[0.1em] uppercase text-[#6E6157]">
+                  {e.day}
+                  <div className={`text-[13px] font-semibold tracking-normal normal-case ${INK} mt-1`}>{e.note}</div>
+                </div>
+                <div>
+                  <p className={`font-abridge text-[20px] sm:text-[24px] leading-[1.4] ${INK}`}>
+                    &ldquo;{e.pre}
+                    <span className={`border-b-2 border-[#EA2C00] px-0.5 transition-colors ${on(e.m) ? "bg-[#FBD3C6]" : "bg-[#FDE7DF]"}`}>{e.hl}</span>
+                    {e.post}&rdquo;
+                  </p>
+                  <div className={`mt-2 flex items-center gap-2 text-[14px] ${BODY}`}>
+                    <Num n={e.m} />
+                    {e.why}
+                  </div>
+                </div>
+              </motion.div>
             ))}
           </div>
-        </ProofCard>
+
+          <div className={`px-5 sm:px-9 py-5 text-[15px] ${BODY}`}>
+            <b className={`font-bold ${INK}`}>Routed to CDI and coding before submission.</b> Nothing on the claim changes unless they decide it should.
+          </div>
+        </div>
 
         <SoWhat title="Why before submission matters" rows={ROWS} testPrefix="prebill" {...hover} />
 
