@@ -9,7 +9,7 @@ interface ValueAttainmentHubProps {
 
 export default function ValueAttainmentHub({ onSelectStrategy, onSelectFinancial, onSelectPlanning }: ValueAttainmentHubProps) {
   const sections = [
-    { index: 1, tagline: "Start with the why", title: "The Case", contents: ["Ambient Documentation", "Care Signals", "Decision Support", "Pre-Bill"], onClick: onSelectStrategy, testId: "hub-card-strategy", art: <CaseArt /> },
+    { index: 1, tagline: "Start with the why", title: "The Case", contents: ["Ambient Documentation", "Care Signals", "Abridge Assistant", "Pre-Bill"], onClick: onSelectStrategy, testId: "hub-card-strategy", art: <CaseArt /> },
     { index: 2, tagline: "Put it in dollars", title: "The Numbers", contents: ["Size the ROI", "Model the Value", "Build the Deal", "Offset the Cost"], onClick: onSelectFinancial, testId: "hub-card-financial", art: <NumbersArt /> },
     { index: 3, tagline: "Make it happen", title: "The Plan", contents: ["Build the Plan"], soon: "Metrics", onClick: onSelectPlanning, testId: "hub-card-planning", art: <PlanArt /> },
   ];

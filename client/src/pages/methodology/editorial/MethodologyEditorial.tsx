@@ -17,7 +17,7 @@ interface Props {
 
 export default function MethodologyEditorial({ data, onBack, onHome, onNavigateToSetting, onBuildModel }: Props) {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#5E534A] antialiased">
+    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#5E534A] antialiased">
       <MethodologyHeader
         active={data.key}
         activeLabel={data.settingLabel}
@@ -97,7 +97,7 @@ function DomainCard({ d }: { d: MethodDomain }) {
         {d.chip.kind === "dollar" ? (
           <span className="inline-flex items-center mt-[18px] text-[10px] font-extrabold tracking-[0.09em] uppercase px-[11px] py-[6px] rounded-full bg-[#FBEAE4] text-[#B02200]">Carries a dollar</span>
         ) : (
-          <span className="inline-flex items-center mt-[18px] text-[10px] font-extrabold tracking-[0.09em] uppercase px-[11px] py-[6px] rounded-full bg-[#F0EBE2] text-[#8C8073]">{d.chip.note}</span>
+          <span className="inline-flex items-center mt-[18px] text-[10px] font-extrabold tracking-[0.09em] uppercase px-[11px] py-[6px] rounded-full bg-[#F0EBE2] text-[#565250]">{d.chip.note}</span>
         )}
       </div>
       <div className="self-center">
@@ -108,12 +108,12 @@ function DomainCard({ d }: { d: MethodDomain }) {
           >
             <div className="min-w-0">
               <div className="text-[15.5px] font-bold text-[#443A32]">{dr.name}</div>
-              <div className="mt-1 text-[12.5px] leading-[1.45] text-[#8C8073]">{dr.sub}</div>
+              <div className="mt-1 text-[12.5px] leading-[1.45] text-[#565250]">{dr.sub}</div>
             </div>
             {dr.mode === "dollar" ? (
               <span className="flex-shrink-0 text-[12px] font-extrabold text-[#B02200] bg-[#FBEAE4] px-[11px] py-[6px] rounded-[8px] tracking-[0.02em]">$ / yr</span>
             ) : (
-              <span className="flex-shrink-0 text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#8C8073] border border-[#E8E2DA] rounded-full px-[10px] py-[5px]">Tracked</span>
+              <span className="flex-shrink-0 text-[10px] font-extrabold tracking-[0.1em] uppercase text-[#565250] border border-[#E8E2DA] rounded-full px-[10px] py-[5px]">Tracked</span>
             )}
           </div>
         ))}
@@ -129,7 +129,7 @@ function ArcStage({ s }: { s: MethodArcStage }) {
       <div className="mt-5 text-[11px] font-extrabold tracking-[0.09em] text-[#EA2C00]">{s.when}</div>
       <div className="font-abridge text-[26px] text-[#1A1A1A] mt-2">{s.stage}</div>
       <div className="mt-1.5 text-[14.5px] font-bold text-[#443A32]">{s.title}</div>
-      <p className="mt-2.5 text-[13px] leading-[1.55] text-[#8C8073] max-w-[280px] mx-auto">{s.desc}</p>
+      <p className="mt-2.5 text-[13px] leading-[1.55] text-[#565250] max-w-[280px] mx-auto">{s.desc}</p>
     </div>
   );
 }

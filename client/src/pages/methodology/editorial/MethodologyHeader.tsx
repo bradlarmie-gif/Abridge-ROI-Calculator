@@ -40,7 +40,7 @@ export function MethodologyHeader({
   const tab = (isActive: boolean) =>
     isActive
       ? "text-[12px] font-bold rounded-[9px] px-3 py-1.5 bg-white shadow-sm text-[#1A1A1A]"
-      : "text-[12px] font-semibold rounded-[9px] px-3 py-1.5 text-[#8C8073] hover:text-[#443A32] transition-colors";
+      : "text-[12px] font-semibold rounded-[9px] px-3 py-1.5 text-[#565250] hover:text-[#443A32] transition-colors";
 
   return (
     <div className="h-16 border-b border-[#E8E2DA]">
@@ -60,7 +60,7 @@ export function MethodologyHeader({
             <span className="text-sm font-medium hidden sm:inline">Back</span>
           </button>
           <span className="hidden sm:inline text-[#B4A896]">|</span>
-          <span className="hidden sm:inline text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#8C8073]">{railLabel}</span>
+          <span className="hidden sm:inline text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#565250]">{railLabel}</span>
         </div>
         {onNavigate && (
         <div className="hidden md:flex items-center gap-1 bg-[#F2EDE5] rounded-[12px] p-1">
@@ -79,7 +79,7 @@ export function MethodologyHeader({
           </button>
         </div>
         )}
-        <span className="md:hidden text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#8C8073]">{activeLabel}</span>
+        <span className="md:hidden text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#565250]">{activeLabel}</span>
       </div>
     </div>
   );

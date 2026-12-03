@@ -29,7 +29,7 @@ const VALUES: { label: string; dot: string; desc: string }[] = [
  */
 export default function MethodologyOverview({ onBack, onHome, onNavigate }: Props) {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#5E534A] antialiased">
+    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#5E534A] antialiased">
       <MethodologyHeader active="overview" activeLabel="The Methodology" onBack={onBack} onHome={onHome} onNavigate={onNavigate} />
 
       <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-14">
@@ -51,8 +51,8 @@ export default function MethodologyOverview({ onBack, onHome, onNavigate }: Prop
         {/* the two-card record graphic */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-0">
           <div className="border border-[#E8E2DA] rounded-[18px] bg-[#FDFBF8] px-6 sm:px-7 py-6 sm:py-7">
-            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#8C8073] mb-1">What there was time to type</div>
-            <div className="text-[12.5px] text-[#8C8073] mb-5">Written afterward, from memory</div>
+            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#565250] mb-1">What there was time to type</div>
+            <div className="text-[12.5px] text-[#565250] mb-5">Written afterward, from memory</div>
             {RECORD_LINES_LEFT.map((w, i) => (
               <div
                 key={i}
@@ -64,7 +64,7 @@ export default function MethodologyOverview({ onBack, onHome, onNavigate }: Prop
           <div className="flex items-center justify-center px-2 sm:px-4 text-[#B4A896] text-[22px]">&rarr;</div>
           <div className="border border-[#F1C9BC] rounded-[18px] bg-[#FFF9F6] px-6 sm:px-7 py-6 sm:py-7">
             <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#EA2C00] mb-1">What actually happened</div>
-            <div className="text-[12.5px] text-[#8C8073] mb-5">Captured during the visit</div>
+            <div className="text-[12.5px] text-[#565250] mb-5">Captured during the visit</div>
             {RECORD_LINES_RIGHT.map((w, i) => (
               <div
                 key={i}
@@ -74,29 +74,28 @@ export default function MethodologyOverview({ onBack, onHome, onNavigate }: Prop
             ))}
           </div>
         </div>
-        <p className="text-[13px] text-[#8C8073] mt-4 text-center">
+        <p className="text-[13px] text-[#565250] mt-4 text-center">
           The same visit, recorded two ways. <b className="text-[#1A1A1A] font-bold">Everything in this methodology comes from closing that gap.</b>
         </p>
 
         {/* what a complete record makes possible */}
         <div className="mt-16 sm:mt-[66px]">
           <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">What a complete record makes possible</div>
-          <p className="mt-2 text-[14px] leading-[1.5] text-[#8C8073] max-w-[640px]">
+          <p className="mt-2 text-[14px] leading-[1.5] text-[#565250] max-w-[640px]">
             One complete record feeds four kinds of value at once. These four are the part we can put a defensible number on.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-[22px]">
             {VALUES.map((v) => (
               <div key={v.label} className="border border-[#E8E2DA] rounded-[16px] bg-[#FDFBF8] p-5">
                 <div className="font-abridge text-[17px] text-[#1A1A1A] flex items-center">
-                  <span className="w-[9px] h-[9px] rounded-full mr-2" style={{ background: v.dot }} />
                   {v.label}
                 </div>
-                <div className="text-[12.5px] leading-[1.5] text-[#8C8073] mt-2">{v.desc}</div>
+                <div className="text-[12.5px] leading-[1.5] text-[#565250] mt-2">{v.desc}</div>
               </div>
             ))}
           </div>
           <div className="flex justify-end mt-3.5">
-            <span className="text-[12.5px] italic text-[#B4A896]">the floor, not the ceiling</span>
+            <span className="text-[12.5px] text-[#565250]">the floor, not the ceiling</span>
           </div>
         </div>
 

@@ -87,7 +87,7 @@ const TIMELINE: { label: string; sub: string; here?: boolean }[] = [
 
 export default function PreBillStory({ onBack, onHome }: Props) {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#5E534A] antialiased">
+    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#5E534A] antialiased">
       <MethodologyHeader activeLabel="Pre-Bill" railLabel="Pre-Bill" onBack={onBack} onHome={onHome} />
 
       <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-14">
@@ -110,8 +110,8 @@ export default function PreBillStory({ onBack, onHome }: Props) {
         {/* the two-record graphic: the claim is a subset of the stay */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-0">
           <div className="border border-[#E8E2DA] rounded-[18px] bg-[#FDFBF8] px-6 sm:px-7 py-6 sm:py-7">
-            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#8C8073] mb-1">What the claim carries</div>
-            <div className="text-[12.5px] text-[#8C8073] mb-5">Coded from the final summary</div>
+            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#565250] mb-1">What the claim carries</div>
+            <div className="text-[12.5px] text-[#565250] mb-5">Coded from the final summary</div>
             {RECORD_ROWS.map((r, i) =>
               r.onClaim ? (
                 <div key={i} className="h-[10px] rounded-[5px] mb-3.5 bg-[#CFC6B9]" style={{ width: `${r.w}%` }} />
@@ -128,7 +128,7 @@ export default function PreBillStory({ onBack, onHome }: Props) {
           <div className="flex items-center justify-center px-2 sm:px-4 text-[#B4A896] text-[22px]">&rarr;</div>
           <div className="border border-[#F1C9BC] rounded-[18px] bg-[#FFF9F6] px-6 sm:px-7 py-6 sm:py-7">
             <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#EA2C00] mb-1">What the stay documented</div>
-            <div className="text-[12.5px] text-[#8C8073] mb-5">Across every signed note</div>
+            <div className="text-[12.5px] text-[#565250] mb-5">Across every signed note</div>
             {RECORD_ROWS.map((r, i) => (
               <div
                 key={i}
@@ -138,7 +138,7 @@ export default function PreBillStory({ onBack, onHome }: Props) {
             ))}
           </div>
         </div>
-        <p className="text-[13px] text-[#8C8073] mt-4 text-center">
+        <p className="text-[13px] text-[#565250] mt-4 text-center">
           The same stay, recorded two ways.{" "}
           <b className="text-[#1A1A1A] font-bold">Everything Pre-Bill does comes from comparing them before submission.</b>
         </p>
@@ -146,7 +146,7 @@ export default function PreBillStory({ onBack, onHome }: Props) {
         {/* what it is */}
         <div className="mt-16 sm:mt-[66px]">
           <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">What Pre-Bill does</div>
-          <p className="mt-2 text-[14px] leading-[1.5] text-[#8C8073] max-w-[640px]">
+          <p className="mt-2 text-[14px] leading-[1.5] text-[#565250] max-w-[640px]">
             It runs underneath the stay rather than after it, so the comparison is ready while a change can still reach
             the outgoing claim.
           </p>
@@ -154,10 +154,9 @@ export default function PreBillStory({ onBack, onHome }: Props) {
             {WHAT_IT_DOES.map((v) => (
               <div key={v.label} className="border border-[#E8E2DA] rounded-[16px] bg-[#FDFBF8] p-5">
                 <div className="font-abridge text-[17px] text-[#1A1A1A] flex items-center">
-                  <span className="w-[9px] h-[9px] rounded-full mr-2" style={{ background: v.dot }} />
                   {v.label}
                 </div>
-                <div className="text-[12.5px] leading-[1.5] text-[#8C8073] mt-2">{v.desc}</div>
+                <div className="text-[12.5px] leading-[1.5] text-[#565250] mt-2">{v.desc}</div>
               </div>
             ))}
           </div>
@@ -184,7 +183,7 @@ export default function PreBillStory({ onBack, onHome }: Props) {
         {/* where the checkpoint sits */}
         <div className="mt-16 sm:mt-[66px] mb-16 sm:mb-24">
           <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">Where it sits in the stay</div>
-          <p className="mt-2 text-[14px] leading-[1.5] text-[#8C8073] max-w-[640px]">
+          <p className="mt-2 text-[14px] leading-[1.5] text-[#565250] max-w-[640px]">
             Late enough that the record is complete, early enough that a change still reaches the claim.
           </p>
           <ol className="mt-7 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -201,7 +200,7 @@ export default function PreBillStory({ onBack, onHome }: Props) {
                 <div className={`text-[14px] font-semibold mt-1.5 leading-[1.2] ${t.here ? "text-[#1A1A1A]" : "text-[#5E534A]"}`}>
                   {t.label}
                 </div>
-                <div className="text-[12px] leading-[1.45] text-[#8C8073] mt-1.5">{t.sub}</div>
+                <div className="text-[12px] leading-[1.45] text-[#565250] mt-1.5">{t.sub}</div>
               </li>
             ))}
           </ol>

@@ -26,7 +26,7 @@ function cellFor(setting: MethodologyData["key"], domain: MethodQuadrant): Cell 
 
 export default function MethodologyContinuum({ onBack, onHome, onNavigate }: Props) {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#5E534A] antialiased">
+    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#5E534A] antialiased">
       <MethodologyHeader active="continuum" activeLabel="Across settings" onBack={onBack} onHome={onHome} onNavigate={onNavigate} />
 
       <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-14">
@@ -69,7 +69,7 @@ export default function MethodologyContinuum({ onBack, onHome, onNavigate }: Pro
         {/* counted once: the matrix */}
         <div className="border-t border-[#E8E2DA] pt-10">
           <div className="text-[11px] font-extrabold tracking-[0.13em] uppercase text-[#443A32]">Counted once</div>
-          <p className="mt-2 mb-6 text-[13.5px] leading-[1.5] text-[#8C8073] max-w-[620px]">
+          <p className="mt-2 mb-6 text-[13.5px] leading-[1.5] text-[#565250] max-w-[620px]">
             The four domains are constant. What moves is which one is tracked, not counted, never billed. The model never counts a dollar twice, so each one appears once, in the setting and domain where it is earned.
           </p>
 
@@ -120,7 +120,7 @@ export default function MethodologyContinuum({ onBack, onHome, onNavigate }: Pro
           </div>
 
           {/* legend */}
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 mt-4 text-[12px] text-[#8C8073]">
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 mt-4 text-[12px] text-[#565250]">
             <span className="flex items-center gap-2"><span className="w-4 h-4 rounded-full bg-[#FBEAE4] text-[#B02200] text-[10px] font-extrabold flex items-center justify-center">$</span> Carries a dollar</span>
             <span className="flex items-center gap-2"><span className="w-4 h-4 rounded-full border border-[#DCD3C6] flex items-center justify-center"><span className="w-[5px] h-[5px] rounded-full bg-[#B4A896]" /></span> Tracked, not counted</span>
           </div>

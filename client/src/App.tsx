@@ -35,7 +35,7 @@ import { ExpandFlow } from "@/pages/expand";
 import { SwitchFlow } from "@/pages/switch";
 import LearnPath, { type LearnScreen } from "@/pages/LearnPath";
 import PreBillStory from "@/pages/methodology/editorial/PreBillStory";
-import CdsStory from "@/pages/methodology/editorial/CdsStory";
+import AssistantStory from "@/pages/methodology/editorial/AssistantStory";
 import CareSignalsStory from "@/pages/methodology/editorial/CareSignalsStory";
 import MeasureFlow from "@/pages/measure/MeasureFlow";
 import ForecastFlow from "@/pages/forecast/ForecastFlow";
@@ -838,7 +838,7 @@ export default function App() {
             )}
 
             {currentView === "cds-case" && (
-              <CdsStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} />
+              <AssistantStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} onNumbers={() => navigateTo("financial-hub")} />
             )}
 
             {currentView === "care-signals-case" && (

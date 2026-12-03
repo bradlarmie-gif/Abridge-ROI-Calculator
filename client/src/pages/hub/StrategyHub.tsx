@@ -61,9 +61,9 @@ export default function StrategyHub({ onSelectValueStory, onSelectPreBill, onSel
         />
         <HubTile
           index={3}
-          tagline="The evidence"
-          title="Clinical Decision Support"
-          description="How the patient's own record shapes the answer, and where the evidence comes from."
+          tagline="The question"
+          title="Abridge Assistant"
+          description="Questions answered from the patient's chart, with the source one tap away."
           onClick={onSelectCds}
           testId="strategy-card-cds"
           cta="Open the story"
