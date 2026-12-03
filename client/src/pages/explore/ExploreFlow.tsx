@@ -1050,9 +1050,25 @@ interface ExploreFlowProps {
   onExitToDiscovery?: () => void;
 }
 
+/** A clean state for one care setting, with the ED's own documentation defaults. */
+function freshStateFor(careSetting: ExploreCareSetting | null): ExploreState {
+  const fresh = { ...DEFAULT_EXPLORE_STATE, careSetting };
+  if (careSetting === 'ed') {
+    fresh.docQualityInputs = {
+      ...fresh.docQualityInputs,
+      currentWrvu: 1.8,
+      medNecessityDenialRate: 5,
+      avgClaimValue: 1200,
+    };
+  }
+  return fresh;
+}
+
 export default function ExploreFlow({ onBackToJourney, onHome, onBackToProforma, initialCareSetting, initialPhase, initialExploreState, onAddToProforma, disabledCareSettings = [], onDataRequest, editorial = false, lockCareSetting = false, onExitToDiscovery }: ExploreFlowProps) {
   const [phase, setPhase] = useState<ExplorePhase>(() => {
-    const requested = initialPhase || (initialExploreState ? 'practice' : 'careSetting');
+    // A setting picked before arriving (e.g. "Add this setting" on the business
+    // case) skips the picker, so it is never chosen twice.
+    const requested = initialPhase || (initialExploreState || initialCareSetting ? 'practice' : 'careSetting');
     return resolveExplorePhase(requested, !!initialExploreState && !!onAddToProforma);
   });
   // Mirror of the phase entries this flow pushed, plus where we sit in them.
@@ -1063,12 +1079,11 @@ export default function ExploreFlow({ onBackToJourney, onHome, onBackToProforma,
     if (initialExploreState) {
       return { ...DEFAULT_EXPLORE_STATE, ...initialExploreState };
     }
-    const fresh = {
-      ...DEFAULT_EXPLORE_STATE,
-      careSetting: initialCareSetting || null,
-    };
-    return fresh;
+    return freshStateFor(initialCareSetting || null);
   });
+  // Arrived with the setting already chosen: Back from the first screen goes
+  // back where it was chosen, not to a picker it never showed.
+  const presetSetting = useRef(!initialExploreState && !initialPhase && !!initialCareSetting).current;
 
   const fullScaleManualRef = useRef(false);
 
@@ -1100,18 +1115,7 @@ export default function ExploreFlow({ onBackToJourney, onHome, onBackToProforma,
   useEffect(() => {
     if (state.careSetting && state.careSetting !== prevCareSettingRef.current) {
       const newCareSetting = state.careSetting;
-      setState(() => {
-        const fresh = { ...DEFAULT_EXPLORE_STATE, careSetting: newCareSetting };
-        if (newCareSetting === 'ed') {
-          fresh.docQualityInputs = {
-            ...fresh.docQualityInputs,
-            currentWrvu: 1.8,
-            medNecessityDenialRate: 5,
-            avgClaimValue: 1200,
-          };
-        }
-        return fresh;
-      });
+      setState(() => freshStateFor(newCareSetting));
     }
     prevCareSettingRef.current = state.careSetting;
   }, [state.careSetting]);
@@ -1328,7 +1332,7 @@ export default function ExploreFlow({ onBackToJourney, onHome, onBackToProforma,
           state={state}
           updateState={updateState}
           onNext={() => navigate('timeSavings')}
-          onBack={() => (lockCareSetting && onExitToDiscovery ? onExitToDiscovery() : navigate('careSetting'))}
+          onBack={() => (lockCareSetting && onExitToDiscovery ? onExitToDiscovery() : presetSetting && onBackToProforma ? onBackToProforma() : navigate('careSetting'))}
           onHome={goToHub}
           onReturnToBusinessCase={cameFromProforma ? fastExitToProforma : undefined}
         />
@@ -1337,7 +1341,7 @@ export default function ExploreFlow({ onBackToJourney, onHome, onBackToProforma,
           state={state}
           updateState={updateState}
           onNext={() => navigate('timeSavings')}
-          onBack={() => (lockCareSetting && onExitToDiscovery ? onExitToDiscovery() : navigate('careSetting'))}
+          onBack={() => (lockCareSetting && onExitToDiscovery ? onExitToDiscovery() : presetSetting && onBackToProforma ? onBackToProforma() : navigate('careSetting'))}
           onHome={goToHub}
           onReturnToBusinessCase={cameFromProforma ? fastExitToProforma : undefined}
         />

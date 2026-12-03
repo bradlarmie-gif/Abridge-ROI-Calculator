@@ -72,6 +72,14 @@ describe("numberFieldLogic — you can always clear the field", () => {
     expect(sanitizeNumericDraft("$200")).toBe("200");
   });
 
+  it("sanitize drops a leading zero once another digit is typed", () => {
+    expect(sanitizeNumericDraft("01500000")).toBe("1500000");
+    expect(sanitizeNumericDraft("01500000", { decimal: false })).toBe("1500000");
+    expect(sanitizeNumericDraft("0")).toBe("0");
+    expect(sanitizeNumericDraft("0.5")).toBe("0.5");
+    expect(sanitizeNumericDraft("007")).toBe("7");
+  });
+
   it("sanitize with decimal:false keeps integers only", () => {
     expect(sanitizeNumericDraft("12.5", { decimal: false })).toBe("125");
   });

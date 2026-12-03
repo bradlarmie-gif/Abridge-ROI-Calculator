@@ -17,9 +17,11 @@ export interface SanitizeOptions {
 /** Strip everything that isn't part of a number, keeping at most one decimal point. */
 export function sanitizeNumericDraft(raw: string, opts: SanitizeOptions = {}): string {
   const decimal = opts.decimal ?? true;
-  if (!decimal) return raw.replace(/[^0-9]/g, "");
+  // A leading zero drops as soon as another digit is typed ("05" -> "5"),
+  // but "0" alone and "0.5" stay as typed.
+  if (!decimal) return raw.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
 
-  let s = raw.replace(/[^0-9.]/g, "");
+  let s = raw.replace(/[^0-9.]/g, "").replace(/^0+(?=\d)/, "");
   const firstDot = s.indexOf(".");
   if (firstDot !== -1) {
     // keep the first dot, drop any later ones
