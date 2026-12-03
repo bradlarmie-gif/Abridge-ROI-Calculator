@@ -848,7 +848,7 @@ export default function App() {
             )}
 
             {currentView === "care-signals-case" && (
-              <CareSignalsStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} />
+              <CareSignalsStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} onNumbers={() => navigateTo("financial-hub")} />
             )}
 
             {currentView === "learn" && (

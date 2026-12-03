@@ -1,64 +1,98 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { MethodologyHeader } from "./MethodologyHeader";
-import { CaseProvenance } from "./CaseProvenance";
+import {
+  BODY, INK, CaseHero, ProofCard, RecordPair, RecordHead, Num, Gap, Mark, SoWhat, WhyOnly, Guardrails, NextUp, reveal,
+  type SoWhatRow,
+} from "./caseKit";
 
 interface Props {
   onBack: () => void;
   onHome: () => void;
+  /** "See what it's worth" goes to The Numbers. */
+  onNumbers?: () => void;
 }
 
 /**
  * The Case · Care Signals (risk adjustment).
  *
- * Fourth chapter, same argument shape. Ambient is the visit against the note.
- * Pre-Bill is the documented stay against the coded claim. CDS is the question
- * with and without the patient. Here it is a condition flagged but unaddressed,
- * against the same condition addressed and evidenced in the room.
+ * The same three conditions twice: as a gap list flagged before the visit,
+ * with nothing behind any of them, and as they come out of the room, each one
+ * tied to what was said and checked against MEAT (monitored, evaluated,
+ * assessed, treated).
  *
- * COPY RULES, as tight as CDS. Risk adjustment is audited, and an overclaim here
- * is the kind that ends up in front of a compliance officer:
- *  - Capability lines come from the Care Signals discovery deck. Guardrails come
- *    from the disclaimers already shipped in the product UI, which is the safest
- *    source there is: they are what a clinician already sees on screen.
- *  - Verbs are observational — surfaces, checks, flags, drafts, links, pushes.
- *    NEVER captures more, increases, optimises, maximises, or lifts RAF.
- *  - No dollars, no RAF or reimbursement figures, no adoption stats. The Case
- *    argues the problem is real; money lives in The Numbers.
+ * COPY RULES. Risk adjustment is audited, and an overclaim here is the kind
+ * that ends up in front of a compliance officer:
+ *  - Capability and outcome lines come from the Care Signals discovery deck.
+ *    Guardrails are the disclaimers already shipped in the product UI. The
+ *    provenance line and the CMS retrospective-review line are the ones this
+ *    page already carried.
+ *  - Verbs are observational: surfaces, checks, flags, drafts, links, pushes.
+ *    NEVER captures more, increases, optimises, maximises or lifts RAF.
+ *  - No dollars, no RAF or reimbursement figures. The money lives in The Numbers.
+ *
+ * The visit is illustrative. Each condition's quote is the kind of line that
+ * supports the MEAT elements shown beside it.
  */
 
-/** Real HCC examples from the deck, so the graphic shows actual conditions. */
 const CONDITIONS = [
   "Type 2 Diabetes Mellitus without complications",
   "Atrial fibrillation, unspecified type",
   "Severe Obesity (BMI ≥ 40)",
 ];
 
-const WHAT_IT_DOES: { label: string; dot: string; desc: string }[] = [
+type Addressed = { m?: number; name: string; quote: string; after?: string; meat: [boolean, boolean, boolean, boolean] };
+
+const ADDRESSED: Addressed[] = [
   {
-    label: "Before the visit",
-    dot: "#EA2C00",
-    desc: "Risk gap data from payers, EHR history, and risk registries, mapped to the patient before the visit begins.",
+    m: 1,
+    name: "Type 2 Diabetes Mellitus without complications",
+    quote: "Morning sugars have been in the 140s.",
+    after: "A1c reviewed, metformin continued.",
+    meat: [true, true, true, true],
   },
   {
-    label: "In the room",
-    dot: "#F0704E",
-    desc: "As conditions are discussed, each is checked against MEAT criteria and new findings are flagged for clinician review.",
+    m: 2,
+    name: "Persistent atrial fibrillation",
+    quote: "She's been in AFib since March. Rate's controlled, staying on apixaban.",
+    meat: [true, true, true, true],
   },
   {
-    label: "After the visit",
-    dot: "#F4A48C",
-    desc: "A note drafted from the conversation, each confirmed condition documented with the specificity coding needs.",
-  },
-  {
-    label: "Into the EHR",
-    dot: "#B4A896",
-    desc: "The note and the updated Visit Diagnosis list push together, every code tied to the conversation that generated it.",
+    name: "Severe Obesity (BMI ≥ 40)",
+    quote: "BMI is 41 today. Let's get you into the weight program.",
+    meat: [true, true, true, true],
   },
 ];
 
-/**
- * Verbatim from the disclaimers shipped in the product UI. These are already in
- * front of clinicians, which makes them the most defensible wording available.
- */
+const CAPABILITIES = [
+  { h: "Before the visit", b: "Risk gap data from payers, EHR history and risk registries, mapped to the patient before the visit begins." },
+  { h: "In the room", b: "As conditions are discussed, each is checked against MEAT criteria and new findings are flagged for clinician review." },
+  { h: "After the visit", b: "A note drafted from the conversation, each confirmed condition documented with the specificity coding needs." },
+  { h: "Into the EHR", b: "The note and the updated Visit Diagnosis list push together, every code tied to the conversation that generated it." },
+];
+
+const ROWS: SoWhatRow[] = [
+  {
+    m: 1,
+    h: "Every code has the conversation behind it.",
+    b: "Audit-ready documentation, linked to the clinical evidence from the conversation.",
+    domain: "Revenue",
+  },
+  {
+    m: 2,
+    h: "The specificity is already in the note.",
+    b: "Reduced CDI query volume, because the specificity is already in the note.",
+    domain: "Workforce",
+  },
+  {
+    m: 3,
+    h: "Documented in the room, not weeks later.",
+    b: "HCC documentation at the point of conversation, rather than a chart review weeks later. Incomplete documentation draws audit scrutiny, and CMS is eliminating retrospective review.",
+    domain: "Revenue",
+  },
+];
+
+/** Verbatim from the disclaimers shipped in the product UI. */
 const GUARDRAILS = [
   "For clinician review. Not a diagnosis or billing instruction",
   "Suggests options to support documentation, and never deletes existing items",
@@ -66,133 +100,118 @@ const GUARDRAILS = [
   "Not a medical device",
 ];
 
-/** Straight from the deck's outcome lines. Operational, never financial. */
-const OUTCOMES = [
-  "Audit-ready documentation, linked to the clinical evidence from the conversation",
-  "HCC documentation at the point of conversation, rather than a chart review weeks later",
-  "Reduced CDI query volume, because the specificity is already in the note",
-];
+const FLOW = ["Gap list", "The conversation", "The note", "The EHR"];
 
-export default function CareSignalsStory({ onBack, onHome }: Props) {
+/** MEAT as four letters: met in ink, unmet faded. Plain type, not chips. */
+function Meat({ meat }: { meat: Addressed["meat"] }) {
   return (
-    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#5E534A] antialiased">
+    <span className="inline-flex items-baseline gap-1.5 text-[11px] font-extrabold tracking-[0.12em]" aria-label="MEAT criteria">
+      {(["M", "E", "A", "T"] as const).map((l, i) => (
+        <span key={l} className={meat[i] ? "text-[#EA2C00]" : "text-[#CDBDA8]"}>{l}</span>
+      ))}
+    </span>
+  );
+}
+
+export default function CareSignalsStory({ onBack, onHome, onNumbers }: Props) {
+  const [active, setActive] = useState<number | null>(null);
+  const hover = { active, setActive };
+
+  return (
+    <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#565250] antialiased" data-testid="care-signals-story">
       <MethodologyHeader activeLabel="Care Signals" railLabel="Care Signals" onBack={onBack} onHome={onHome} />
 
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-14">
-        {/* hero */}
-        <div className="pt-12 sm:pt-16 pb-8 sm:pb-10">
-          <div className="text-[11.5px] font-extrabold tracking-[0.15em] uppercase text-[#EA2C00]">The risk gap</div>
-          <h1 className="font-abridge text-[34px] sm:text-[44px] lg:text-[52px] leading-[1.06] text-[#1A1A1A] mt-4 max-w-[860px]">
-            {/* nowrap: this is the only headline of the four long enough to wrap,
-                and it was breaking the coral phrase across two lines. */}
-            Risk capture happens in the{" "}
-            <span className="text-[#EA2C00] whitespace-nowrap">back office</span>.
-          </h1>
-          <p className="mt-5 text-[15px] sm:text-[17px] leading-[1.55] text-[#5E534A] max-w-[640px]">
-            Gaps are flagged before a visit and closed after it, in a chart review or a query. The conversation where
-            the condition was actually addressed is the one place it does not get captured.
-          </p>
-          <CaseProvenance>
-            Abridge is listening while the condition is discussed. The evidence behind a code is the conversation that
-            produced it, not a reconstruction assembled from the chart weeks later.
-          </CaseProvenance>
-        </div>
+      <div className="max-w-[1120px] mx-auto px-5 sm:px-8 lg:px-14 pb-20 sm:pb-24">
+        <CaseHero
+          eyebrow="The risk gap"
+          title={<>Risk capture happens in the <span className="text-[#EA2C00]">back office</span>.</>}
+          lede="Gaps get flagged before the visit and closed weeks after it. The one place the condition was actually discussed, the room, is the one place nobody captures it."
+        />
 
-        {/* the same conditions, two states */}
-        <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-0">
-          <div className="border border-[#E8E2DA] rounded-[18px] bg-[#FDFBF8] px-6 sm:px-7 py-6 sm:py-7">
-            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#565250] mb-1">Flagged</div>
-            <div className="text-[12.5px] text-[#565250] mb-5">A gap list, without the clinical context to act on it</div>
-            {CONDITIONS.map((c) => (
-              <div
-                key={c}
-                className="flex items-start gap-3 rounded-[11px] border border-dashed border-[#DCD3C6] px-3.5 py-3 mb-2.5"
-              >
-                <span aria-hidden="true" className="mt-[3px] w-[13px] h-[13px] rounded-full border border-[#DCD3C6] flex-none" />
-                <span className="text-[13px] leading-[1.4] text-[#A79E92]">{c}</span>
+        <ProofCard
+          label="The same three conditions, before and after the visit"
+          testId="care-signals-proof"
+          caption={<>M, E, A, T: monitored, evaluated, assessed, treated. <b className={`font-bold ${INK}`}>The evidence for each code is the conversation that produced it.</b></>}
+        >
+          <RecordPair
+            before={
+              <div className="rounded-[20px] bg-[#F6F1EA] px-5 sm:px-6 py-6">
+                <RecordHead title="Flagged before the visit" sub="A gap list, with nothing behind it" />
+                {CONDITIONS.map((c) => (
+                  <div key={c} className="mb-2 flex items-start gap-3 rounded-[12px] border-[1.5px] border-dashed border-[#CDBDA8] px-3.5 py-2.5">
+                    <span className="mt-[2px] w-[18px] h-[18px] rounded-full border-[1.5px] border-[#CDBDA8] flex-none" aria-hidden="true" />
+                    <div>
+                      <div className="text-[14px] font-semibold text-[#5E534A]">{c}</div>
+                      <div className="text-[12.5px] text-[#6E6157] mt-0.5">No evidence linked</div>
+                    </div>
+                  </div>
+                ))}
+                <Gap m={1} {...hover} testId="care-signals-gap-1">Nothing said in the room is attached</Gap>
+                <Gap m={2} {...hover} testId="care-signals-gap-2">&ldquo;Unspecified&rdquo;, a query waiting to happen</Gap>
+                <Gap m={3} {...hover} testId="care-signals-gap-3">Closed later in a chart review, if at all</Gap>
+              </div>
+            }
+            after={
+              <div className="rounded-[20px] bg-[#FFF8F5] border border-[#F3C2B3] px-5 sm:px-6 py-6">
+                <RecordHead title="Addressed in the room" sub="Each one tied to what was said" abridge />
+                {ADDRESSED.map((a, i) => {
+                  const body = (
+                    <div className="flex items-start gap-3 px-3.5 py-2.5">
+                      <span className="mt-[2px] w-[18px] h-[18px] rounded-full bg-[#EA2C00] flex items-center justify-center flex-none" aria-hidden="true">
+                        <span className="w-[4px] h-[8px] border-white border-r-2 border-b-2 rotate-45 -mt-[2px]" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className={`flex items-center gap-2 text-[14px] font-bold ${INK}`}>
+                          {a.m && <Num n={a.m} />}
+                          {a.name}
+                        </div>
+                        <div className={`text-[13.5px] leading-[1.5] ${BODY} mt-1`}>
+                          <span className={INK}>&ldquo;{a.quote}&rdquo;</span>
+                          {a.after && <> {a.after}</>}
+                        </div>
+                        <div className="mt-1.5"><Meat meat={a.meat} /></div>
+                      </div>
+                    </div>
+                  );
+                  return (
+                    <motion.div key={a.name} {...reveal(i)} className="mb-2 rounded-[12px] bg-white border border-[#E8E2DA]">
+                      {a.m ? <Mark m={a.m} {...hover}>{body}</Mark> : body}
+                    </motion.div>
+                  );
+                })}
+                <motion.div {...reveal(3)}>
+                  <Mark m={3} {...hover} className="mt-3 flex items-center gap-2.5 px-1 py-1 text-[13px] font-bold text-[#EA2C00]">
+                    <Num n={3} />
+                    Pushed to the Visit Diagnosis list with the note, before the patient leaves
+                  </Mark>
+                </motion.div>
+              </div>
+            }
+          />
+
+          {/* what it does, in four */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-[22px]">
+            {CAPABILITIES.map((c) => (
+              <div key={c.h} className="rounded-[16px] bg-[#F6F1EA] p-4">
+                <div className={`text-[14.5px] font-bold ${INK} mb-1`}>{c.h}</div>
+                <div className={`text-[13px] leading-[1.5] ${BODY}`}>{c.b}</div>
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-center px-2 sm:px-4 text-[#B4A896] text-[22px]">&rarr;</div>
-          <div className="border border-[#F1C9BC] rounded-[18px] bg-[#FFF9F6] px-6 sm:px-7 py-6 sm:py-7">
-            <div className="text-[11px] font-extrabold tracking-[0.12em] uppercase text-[#EA2C00] mb-1">Addressed in the room</div>
-            <div className="text-[12.5px] text-[#565250] mb-5">Discussed, documented, and linked to what was said</div>
-            {CONDITIONS.map((c) => (
-              <div key={c} className="flex items-start gap-3 rounded-[11px] border border-[#F1C9BC] bg-white px-3.5 py-3 mb-2.5">
-                <span
-                  aria-hidden="true"
-                  className="mt-[3px] w-[13px] h-[13px] rounded-full bg-[#EA2C00] flex-none flex items-center justify-center text-white text-[8px] leading-none"
-                >
-                  &#10003;
-                </span>
-                <span className="text-[13px] leading-[1.4] text-[#3A342E]">{c}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <p className="text-[13px] text-[#565250] mt-4 text-center">
-          The same conditions, before and after the conversation.{" "}
-          <b className="text-[#1A1A1A] font-bold">Risk capture belongs in the room, not the back office.</b>
-        </p>
+        </ProofCard>
 
-        {/* what it does */}
-        <div className="mt-16 sm:mt-[66px]">
-          <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">What it does</div>
-          <p className="mt-2 text-[14px] leading-[1.5] text-[#565250] max-w-[640px]">
-            Chart prepping is manual and does not scale. This runs in the workflow the clinician already uses: no new
-            tool, no separate portal, no extra steps.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-[22px]">
-            {WHAT_IT_DOES.map((v) => (
-              <div key={v.label} className="border border-[#E8E2DA] rounded-[16px] bg-[#FDFBF8] p-5">
-                <div className="font-abridge text-[17px] text-[#1A1A1A] flex items-center">
-                  {v.label}
-                </div>
-                <div className="text-[12.5px] leading-[1.5] text-[#565250] mt-2">{v.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <SoWhat title="Why the room is the right place" rows={ROWS} testPrefix="care-signals" {...hover} />
 
-        {/* guardrails */}
-        <div className="mt-16 sm:mt-[66px]">
-          <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">Guardrails</div>
-          <div className="mt-6 border border-[#E8E2DA] rounded-[18px] bg-[#FDFBF8] px-6 sm:px-[30px] py-7 flex flex-wrap items-start gap-x-[30px] gap-y-5">
-            <div className="font-abridge text-[24px] sm:text-[26px] leading-[1.15] text-[#1A1A1A] max-w-[320px]">
-              You choose the final <span className="text-[#EA2C00]">diagnoses</span>.
-            </div>
-            <ul className="flex-1 min-w-[280px] space-y-2.5">
-              {GUARDRAILS.map((g) => (
-                <li key={g} className="flex gap-3 text-[14px] leading-[1.55] text-[#5E534A]">
-                  <span aria-hidden="true" className="mt-[9px] w-[5px] h-[5px] rounded-full bg-[#EA2C00] flex-none" />
-                  {g}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <WhyOnly
+          big={<>Abridge is <span className="text-[#EA2C00]">listening</span> while the condition is discussed.</>}
+          body="The evidence behind a code is the conversation that produced it, not a reconstruction assembled from the chart weeks later."
+          flow={FLOW}
+          flowHere={1}
+        />
 
-        {/* why it has to happen in the room — the commercial close */}
-        <div className="mt-16 sm:mt-[66px] mb-16 sm:mb-24">
-          <div className="text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-[#443A32]">Why it has to happen in the room</div>
-          <div className="mt-6 border border-[#E8E2DA] rounded-[18px] bg-[#FDFBF8] px-6 sm:px-[30px] py-7 flex flex-wrap items-center gap-x-[30px] gap-y-4">
-            <div className="font-abridge text-[24px] sm:text-[26px] leading-[1.15] text-[#1A1A1A] max-w-[330px]">
-              The retrospective safety net is <span className="text-[#EA2C00]">going away</span>.
-            </div>
-            <div className="text-[14px] leading-[1.55] text-[#5E534A] max-w-[420px]">
-              Incomplete documentation draws audit scrutiny, and CMS is eliminating retrospective review. What is not
-              captured in the encounter can no longer be recovered by a chart review after it.
-            </div>
-          </div>
-          <ul className="mt-9 space-y-3 max-w-[720px]">
-            {OUTCOMES.map((o) => (
-              <li key={o} className="flex gap-3.5 text-[14.5px] leading-[1.6] text-[#443A32]">
-                <span aria-hidden="true" className="text-[#EA2C00] flex-none">&rarr;</span>
-                {o}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Guardrails title="You choose the final diagnoses." items={GUARDRAILS} />
+
+        <NextUp text="That's the gap. What closing it is worth lives in The Numbers." onNumbers={onNumbers} testId="care-signals-see-numbers" />
       </div>
     </div>
   );

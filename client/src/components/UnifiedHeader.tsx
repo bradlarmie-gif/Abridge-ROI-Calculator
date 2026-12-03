@@ -1,4 +1,3 @@
-import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import abridgeLogo from '@assets/abridge-logo-wordmark-red_1769020684647.png';
 
@@ -91,7 +90,6 @@ export function UnifiedHeader({
   rightAction,
   centerContent,
 }: UnifiedHeaderProps) {
-  const [, setLocation] = useLocation();
   
   // The wordmark goes home or does nothing. It used to fall back to onBack,
   // which turned it into a second back button on any screen that omitted

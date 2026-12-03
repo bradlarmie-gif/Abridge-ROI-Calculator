@@ -1,5 +1,4 @@
-import { ArrowLeft } from "lucide-react";
-import abridgeLogo from "@assets/abridge-logo-wordmark-red_1769020684647.png";
+import { UnifiedHeader, UnifiedHeaderSpacer } from "@/components/UnifiedHeader";
 
 export type MethodologyNavKey = "overview" | "outpatient" | "ed" | "inpatient" | "nursing" | "continuum";
 
@@ -42,45 +41,41 @@ export function MethodologyHeader({
       ? "text-[12px] font-bold rounded-[9px] px-3 py-1.5 bg-white shadow-sm text-[#1A1A1A]"
       : "text-[12px] font-semibold rounded-[9px] px-3 py-1.5 text-[#565250] hover:text-[#443A32] transition-colors";
 
-  return (
-    <div className="h-16 border-b border-[#E8E2DA]">
-      <div className="max-w-[1120px] mx-auto h-full px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          {/* Same order and style as the app header: wordmark, divider, ← Back. */}
-          <button onClick={onHome} data-testid="link-logo-home" className="flex items-center flex-shrink-0 transition-opacity hover:opacity-70">
-            <img src={abridgeLogo} alt="Abridge" className="h-5 sm:h-6" />
-          </button>
-          <div className="w-px h-5 bg-slate-200 hidden sm:block" />
-          <button
-            onClick={onBack}
-            data-testid="button-back"
-            className="flex items-center gap-1 text-slate-600 hover:text-slate-900 transition-colors p-1.5 -ml-1 rounded-md hover:bg-slate-100 flex-shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="text-sm font-medium hidden sm:inline">Back</span>
-          </button>
-          <span className="hidden sm:inline text-[#B4A896]">|</span>
-          <span className="hidden sm:inline text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#565250]">{railLabel}</span>
-        </div>
-        {onNavigate && (
-        <div className="hidden md:flex items-center gap-1 bg-[#F2EDE5] rounded-[12px] p-1">
-          <button onClick={() => onNavigate?.("overview")} className={tab(active === "overview")}>
-            The Methodology
-          </button>
-          <span className="w-px h-4 bg-[#DCD3C6] mx-1" />
-          {SETTINGS.map((s) => (
-            <button key={s.key} onClick={() => onNavigate?.(s.key)} className={tab(s.key === active)}>
-              {s.label}
-            </button>
-          ))}
-          <span className="w-px h-4 bg-[#DCD3C6] mx-1" />
-          <button onClick={() => onNavigate?.("continuum")} className={tab(active === "continuum")}>
-            Across settings
-          </button>
-        </div>
-        )}
-        <span className="md:hidden text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#565250]">{activeLabel}</span>
-      </div>
+  // The setting switcher, for the Ambient methodology pages only.
+  const tabs = onNavigate ? (
+    <div className="hidden md:flex items-center gap-1 bg-[#F2EDE5] rounded-[12px] p-1">
+      <button onClick={() => onNavigate("overview")} className={tab(active === "overview")}>
+        The Methodology
+      </button>
+      <span className="w-px h-4 bg-[#DCD3C6] mx-1" />
+      {SETTINGS.map((s) => (
+        <button key={s.key} onClick={() => onNavigate(s.key)} className={tab(s.key === active)}>
+          {s.label}
+        </button>
+      ))}
+      <span className="w-px h-4 bg-[#DCD3C6] mx-1" />
+      <button onClick={() => onNavigate("continuum")} className={tab(active === "continuum")}>
+        Across settings
+      </button>
     </div>
+  ) : undefined;
+
+  // The same shell as every other screen in the app: wordmark, one divider,
+  // Back on the left; "The Case · <story>" centered. Story pages used to draw
+  // their own narrower header with a second tan divider and a spaced-caps
+  // label, which read as a different product.
+  return (
+    <>
+      <UnifiedHeader
+        pathType="attain"
+        pathLabel="The Case"
+        stepName={railLabel}
+        onBack={onBack}
+        onHome={onHome}
+        centerContent={tabs}
+      />
+      <UnifiedHeaderSpacer />
+      <span className="sr-only">{activeLabel}</span>
+    </>
   );
 }
