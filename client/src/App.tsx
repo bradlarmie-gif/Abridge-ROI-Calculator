@@ -834,7 +834,7 @@ export default function App() {
             )}
 
             {currentView === "prebill-case" && (
-              <PreBillStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} />
+              <PreBillStory onBack={() => navigateTo("strategy-hub")} onHome={() => navigateTo("hub")} onNumbers={() => navigateTo("financial-hub")} />
             )}
 
             {currentView === "cds-case" && (
