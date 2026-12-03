@@ -4,6 +4,7 @@ import { AmbientArt, CareSignalsArt, CdsArt, DictationArt, PreBillArt } from "./
 interface StrategyHubProps {
   onSelectValueStory: () => void;
   onSelectPreBill: () => void;
+  onSelectDictation: () => void;
   onSelectCds: () => void;
   onSelectCareSignals: () => void;
   onHome?: () => void;
@@ -21,7 +22,7 @@ interface StrategyHubProps {
  * evidence — so the row and the page it opens name the same thing. Every row said
  * "The narrative" before, which at three rows was dull and at five is wallpaper.
  */
-export default function StrategyHub({ onSelectValueStory, onSelectPreBill, onSelectCds, onSelectCareSignals, onHome }: StrategyHubProps) {
+export default function StrategyHub({ onSelectValueStory, onSelectPreBill, onSelectDictation, onSelectCds, onSelectCareSignals, onHome }: StrategyHubProps) {
   return (
     <HubPage
       wide
@@ -74,12 +75,12 @@ export default function StrategyHub({ onSelectValueStory, onSelectPreBill, onSel
           index={4}
           tagline="The spoken note"
           title="Dictation"
-          description="The dictated note, and where it sits alongside ambient."
+          description="The dictated note, tuned to the clinician's own voice."
+          onClick={onSelectDictation}
           testId="strategy-card-dictation"
           cta="Open the story"
           art={<DictationArt />}
           delay={0.36}
-          comingSoon
         />
         <HubTile
           index={5}
