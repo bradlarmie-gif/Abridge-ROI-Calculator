@@ -1,10 +1,7 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
 import { MethodologyHeader } from "./MethodologyHeader";
-import {
-  BODY, INK, CaseHero, ProofCard, RecordPair, RecordHead, Num, Gap, Mark, SoWhat, WhyOnly, Guardrails, NextUp, reveal,
-  type SoWhatRow,
-} from "./caseKit";
+import { BODY, INK, CaseHero, Num, SoWhat, WhyOnly, Guardrails, NextUp, type SoWhatRow } from "./caseKit";
+import { CardFoot, ChartCard, ChartWindow, Ledger, PaneHead, PlayBar, lit, useAutoplay, useHover, useTimeline, type LedgerRow } from "./chartKit";
 
 interface Props {
   onBack: () => void;
@@ -16,10 +13,12 @@ interface Props {
 /**
  * The Case · Care Signals (risk adjustment).
  *
- * The same three conditions twice: as a gap list flagged before the visit,
- * with nothing behind any of them, and as they come out of the room, each one
- * tied to what was said and checked against MEAT (monitored, evaluated,
- * assessed, treated).
+ * One visit, played in a chart window. Three conditions were flagged before
+ * the visit (two from the payer gap list, one from the problem list). As each
+ * is discussed, its M, E, A and T (monitored, evaluated, assessed, treated)
+ * light up, it flips to "Addressed in the room" and the line that goes into
+ * the note appears. The ledger underneath sets back-office capture against
+ * capture in the room.
  *
  * COPY RULES. Risk adjustment is audited, and an overclaim here is the kind
  * that ends up in front of a compliance officer:
@@ -31,44 +30,32 @@ interface Props {
  *    NEVER captures more, increases, optimises, maximises or lifts RAF.
  *  - No dollars, no RAF or reimbursement figures. The money lives in The Numbers.
  *
- * The visit is illustrative. Each condition's quote is the kind of line that
- * supports the MEAT elements shown beside it.
+ * The visit is illustrative. Each condition's lines support all four MEAT
+ * elements: diabetes (sugars monitored, A1c evaluated, assessed, metformin
+ * continued), AF (since March, rate checked, assessed, apixaban continued),
+ * obesity (BMI measured and assessed, weight program referral).
  */
 
+const TALK: { who: "Clinician" | "Patient"; text: string; m: number }[] = [
+  { who: "Clinician", text: "How have your morning sugars been?", m: 1 },
+  { who: "Patient", text: "They've been in the 140s most days.", m: 1 },
+  { who: "Clinician", text: "Your A1c is 7.2, so we'll keep the metformin where it is.", m: 1 },
+  { who: "Clinician", text: "You've been in AFib since March. Your rate looks controlled today.", m: 2 },
+  { who: "Patient", text: "I'm still taking the apixaban every day.", m: 2 },
+  { who: "Clinician", text: "Good, we'll stay on it. Your BMI is 41 today. I'd like to get you into the weight program.", m: 3 },
+  { who: "Patient", text: "I'm ready to try.", m: 3 },
+];
+
 const CONDITIONS = [
-  "Type 2 Diabetes Mellitus without complications",
-  "Atrial fibrillation, unspecified type",
-  "Severe Obesity (BMI ≥ 40)",
+  { m: 1, name: "Type 2 diabetes", from: "payer gap list", note: "Morning sugars in the 140s. A1c 7.2 reviewed, metformin continued." },
+  { m: 2, name: "Persistent atrial fibrillation", from: "problem list", note: "In AFib since March, rate controlled, staying on apixaban." },
+  { m: 3, name: "Severe obesity, BMI 41", from: "payer gap list", note: "BMI 41 today, referred to the weight program." },
 ];
 
-type Addressed = { m?: number; name: string; quote: string; after?: string; meat: [boolean, boolean, boolean, boolean] };
-
-const ADDRESSED: Addressed[] = [
-  {
-    m: 1,
-    name: "Type 2 Diabetes Mellitus without complications",
-    quote: "Morning sugars have been in the 140s.",
-    after: "A1c reviewed, metformin continued.",
-    meat: [true, true, true, true],
-  },
-  {
-    m: 2,
-    name: "Persistent atrial fibrillation",
-    quote: "She's been in AFib since March. Rate's controlled, staying on apixaban.",
-    meat: [true, true, true, true],
-  },
-  {
-    name: "Severe Obesity (BMI ≥ 40)",
-    quote: "BMI is 41 today. Let's get you into the weight program.",
-    meat: [true, true, true, true],
-  },
-];
-
-const CAPABILITIES = [
-  { h: "Before the visit", b: "Risk gap data from payers, EHR history and risk registries, mapped to the patient before the visit begins." },
-  { h: "In the room", b: "As conditions are discussed, each is checked against MEAT criteria and new findings are flagged for clinician review." },
-  { h: "After the visit", b: "A note drafted from the conversation, each confirmed condition documented with the specificity coding needs." },
-  { h: "Into the EHR", b: "The note and the updated Visit Diagnosis list push together, every code tied to the conversation that generated it." },
+const LEDGER: LedgerRow[] = [
+  { m: 1, what: "Type 2 diabetes", before: "A code on a gap list, nothing behind it", after: "Sugars, A1c and metformin, linked to the conversation" },
+  { m: 2, what: "Atrial fibrillation", before: "“AFib, unspecified,” queried weeks later", after: "Persistent AF on apixaban, specific in the note" },
+  { m: 3, what: "Severe obesity", before: "Found in chart review, if at all", after: "BMI 41 and the referral, documented in the visit" },
 ];
 
 const ROWS: SoWhatRow[] = [
@@ -102,20 +89,30 @@ const GUARDRAILS = [
 
 const FLOW = ["Gap list", "The conversation", "The note", "The EHR"];
 
-/** MEAT as four letters: met in ink, unmet faded. Plain type, not chips. */
-function Meat({ meat }: { meat: Addressed["meat"] }) {
-  return (
-    <span className="inline-flex items-baseline gap-1.5 text-[11px] font-extrabold tracking-[0.12em]" aria-label="MEAT criteria">
-      {(["M", "E", "A", "T"] as const).map((l, i) => (
-        <span key={l} className={meat[i] ? "text-[#EA2C00]" : "text-[#CDBDA8]"}>{l}</span>
-      ))}
-    </span>
-  );
-}
-
 export default function CareSignalsStory({ onBack, onHome, onNumbers }: Props) {
-  const [active, setActive] = useState<number | null>(null);
-  const hover = { active, setActive };
+  const { active, setActive, on, bind } = useHover();
+  const t = useTimeline();
+  const [heard, setHeard] = useState(0);
+  const [meat, setMeat] = useState<Record<number, number>>({});
+  const playRef = useRef<HTMLDivElement>(null);
+
+  // each line lights two more letters for its condition, up to all four
+  const play = () =>
+    t.run(
+      TALK.flatMap((l, i) => [
+        [i ? 1250 : 200, () => setHeard(i + 1)],
+        [600, () => setMeat((x) => ({ ...x, [l.m]: Math.min(4, (x[l.m] ?? 0) + 2) }))],
+      ] as [number, () => void][]),
+      () => {
+        setHeard(0);
+        setMeat({});
+      },
+    );
+  useAutoplay(playRef, play);
+
+  const done = CONDITIONS.filter((c) => (meat[c.m] ?? 0) >= 4).map((c) => c.m);
+  const live = t.status === "live";
+  const left = 3 - done.length;
 
   return (
     <div className="min-h-screen flow-root bg-[#FFFFFF] text-[#565250] antialiased" data-testid="care-signals-story">
@@ -128,79 +125,88 @@ export default function CareSignalsStory({ onBack, onHome, onNumbers }: Props) {
           lede="Gaps get flagged before the visit and closed weeks after it. The one place the condition was actually discussed, the room, is the one place nobody captures it."
         />
 
-        <ProofCard
-          label="The same three conditions, before and after the visit"
+        <ChartCard
+          label="Three flagged conditions, addressed in one visit"
+          meta={<><b className={`font-bold ${INK}`}>Primary care</b> · 10:30 am</>}
           testId="care-signals-proof"
-          caption={<>M, E, A, T: monitored, evaluated, assessed, treated. <b className={`font-bold ${INK}`}>The evidence for each code is the conversation that produced it.</b></>}
-        >
-          <RecordPair
-            before={
-              <div className="rounded-[20px] bg-[#F6F1EA] px-5 sm:px-6 py-6">
-                <RecordHead title="Flagged before the visit" sub="A gap list, with nothing behind it" />
-                {CONDITIONS.map((c) => (
-                  <div key={c} className="mb-2 flex items-start gap-3 rounded-[12px] border-[1.5px] border-dashed border-[#CDBDA8] px-3.5 py-2.5">
-                    <span className="mt-[2px] w-[18px] h-[18px] rounded-full border-[1.5px] border-[#CDBDA8] flex-none" aria-hidden="true" />
-                    <div>
-                      <div className="text-[14px] font-semibold text-[#5E534A]">{c}</div>
-                      <div className="text-[12.5px] text-[#6E6157] mt-0.5">No evidence linked</div>
+          window={
+            <ChartWindow
+              crumb={["Clinic Schedule", "Exam Room 2"]}
+              user="Dr. Chen · Primary care"
+              initial="D"
+              name="Denise W."
+              sub="Female · 66 yr · Medicare Advantage"
+              fields={[["MRN", "00728841"], ["Allergies", "Sulfa"], ["Visit", "Annual follow-up"]]}
+              tabs={["Summary", "Notes", "Results", "Orders"]}
+              tabOn="Summary"
+            >
+              <div ref={playRef} className="grid grid-cols-1 lg:grid-cols-2">
+                <div className="bg-[#FDFCFA] px-5 sm:px-[22px] pt-5 pb-[22px] lg:min-h-[420px]">
+                  <PaneHead label="The conversation" status="Exam room 2" />
+                  {TALK.map((l, i) => (
+                    <div
+                      key={i}
+                      {...bind(l.m)}
+                      className={`flex gap-2.5 text-[14px] leading-[1.55] px-2 -mx-2 py-[7px] rounded-[8px] transition-all duration-300 ${i < heard ? "opacity-100" : "opacity-0 translate-y-1"} ${lit(on(l.m))}`}
+                    >
+                      <span className={`flex-none w-16 pt-[3px] text-[10px] font-extrabold tracking-[0.08em] uppercase ${l.who === "Patient" ? "text-[#443A32]" : "text-[#8A827C]"}`}>{l.who}</span>
+                      <span className={l.who === "Patient" ? INK : BODY}>{l.text}</span>
                     </div>
-                  </div>
-                ))}
-                <Gap m={1} {...hover} testId="care-signals-gap-1">Nothing said in the room is attached</Gap>
-                <Gap m={2} {...hover} testId="care-signals-gap-2">&ldquo;Unspecified&rdquo;, a query waiting to happen</Gap>
-                <Gap m={3} {...hover} testId="care-signals-gap-3">Closed later in a chart review, if at all</Gap>
-              </div>
-            }
-            after={
-              <div className="rounded-[20px] bg-[#FFF8F5] border border-[#F3C2B3] px-5 sm:px-6 py-6">
-                <RecordHead title="Addressed in the room" sub="Each one tied to what was said" abridge />
-                {ADDRESSED.map((a, i) => {
-                  const body = (
-                    <div className="flex items-start gap-3 px-3.5 py-2.5">
-                      <span className="mt-[2px] w-[18px] h-[18px] rounded-full bg-[#EA2C00] flex items-center justify-center flex-none" aria-hidden="true">
-                        <span className="w-[4px] h-[8px] border-white border-r-2 border-b-2 rotate-45 -mt-[2px]" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className={`flex items-center gap-2 text-[14px] font-bold ${INK}`}>
-                          {a.m && <Num n={a.m} />}
-                          {a.name}
+                  ))}
+                </div>
+                <div className="border-t lg:border-t-0 lg:border-l border-[#E8E2DA] px-5 sm:px-[22px] pt-5 pb-[22px]">
+                  <PaneHead label="Care Signals, this visit" status={left ? `${left} to address` : "All addressed"} abridge ok={!left} />
+                  {CONDITIONS.map((c) => {
+                    const n = meat[c.m] ?? 0;
+                    const isDone = n >= 4;
+                    return (
+                      <div
+                        key={c.m}
+                        {...bind(c.m)}
+                        className={`rounded-[12px] border px-3.5 py-3 mb-2.5 transition-colors ${isDone ? "border-[#F3C2B3]" : "border-[#E8E2DA]"} ${on(c.m) ? "bg-[#FFF8F5]" : "bg-white"}`}
+                        data-testid={`care-signals-condition-${c.m}`}
+                      >
+                        <div className="flex items-center gap-2.5 text-[14.5px]">
+                          <Num n={c.m} />
+                          <b className={`font-bold ${INK}`}>{c.name}</b>
+                          <span className="ml-auto flex gap-1.5 text-[11px] font-extrabold tracking-[0.1em]" aria-label="MEAT criteria">
+                            {["M", "E", "A", "T"].map((l, i) => (
+                              <span key={l} className={`transition-colors duration-300 ${i < n ? "text-[#EA2C00]" : "text-[#CDBDA8]"}`}>{l}</span>
+                            ))}
+                          </span>
                         </div>
-                        <div className={`text-[13.5px] leading-[1.5] ${BODY} mt-1`}>
-                          <span className={INK}>&ldquo;{a.quote}&rdquo;</span>
-                          {a.after && <> {a.after}</>}
+                        <div className="text-[12.5px] text-[#8A827C] mt-1 ml-[30px]">
+                          From the {c.from}. <span className={isDone ? `font-bold ${INK}` : ""}>{isDone ? "Addressed in the room" : "Not yet discussed"}</span>
                         </div>
-                        <div className="mt-1.5"><Meat meat={a.meat} /></div>
+                        <div className={`text-[13.5px] ${BODY} ml-[30px] overflow-hidden transition-all duration-500 ${isDone ? "max-h-20 mt-1.5" : "max-h-0"}`}>
+                          <b className={`font-bold ${INK}`}>In the note:</b> {c.note}
+                        </div>
                       </div>
-                    </div>
-                  );
-                  return (
-                    <motion.div key={a.name} {...reveal(i)} className="mb-2 rounded-[12px] bg-white border border-[#E8E2DA]">
-                      {a.m ? <Mark m={a.m} {...hover}>{body}</Mark> : body}
-                    </motion.div>
-                  );
-                })}
-                <motion.div {...reveal(3)}>
-                  <Mark m={3} {...hover} className="mt-3 flex items-center gap-2.5 px-1 py-1 text-[13px] font-bold text-[#EA2C00]">
-                    <Num n={3} />
-                    Pushed to the Visit Diagnosis list with the note, before the patient leaves
-                  </Mark>
-                </motion.div>
+                    );
+                  })}
+                  <div className={`mt-1.5 text-[13px] font-bold rounded-[10px] px-3 py-2.5 border transition-all duration-300 ${t.status === "done" ? `${INK} border-[#1A1A1A]` : "text-[#8A827C] border-dashed border-[#E8E2DA] opacity-60"}`}>
+                    Note and Visit Diagnosis list ready for clinician review
+                  </div>
+                </div>
               </div>
-            }
-          />
+              <PlayBar
+                live={live}
+                text={live ? "Recording the visit" : t.status === "done" ? "Visit ended. Press to play again" : "Press to play the visit"}
+                seconds={t.seconds}
+                onPlay={play}
+                cta="Play the visit"
+                testId="care-signals-play"
+              />
+            </ChartWindow>
+          }
+        >
+          <Ledger heads={["Closed in the back office", "With Care Signals, in the room"]} rows={LEDGER} on={on} bind={bind} hits={done} testPrefix="care-signals" />
+          <CardFoot lead="For clinician review.">
+            Care Signals suggests options to support documentation. The clinician reviews the chart and chooses the final diagnoses.
+          </CardFoot>
+        </ChartCard>
 
-          {/* what it does, in four */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-[22px]">
-            {CAPABILITIES.map((c) => (
-              <div key={c.h} className="rounded-[16px] bg-[#F6F1EA] p-4">
-                <div className={`text-[14.5px] font-bold ${INK} mb-1`}>{c.h}</div>
-                <div className={`text-[13px] leading-[1.5] ${BODY}`}>{c.b}</div>
-              </div>
-            ))}
-          </div>
-        </ProofCard>
-
-        <SoWhat title="Why the room is the right place" rows={ROWS} testPrefix="care-signals" {...hover} />
+        <SoWhat title="Why the room is the right place" rows={ROWS} testPrefix="care-signals" active={active} setActive={setActive} />
 
         <WhyOnly
           big={<>Abridge is <span className="text-[#EA2C00]">listening</span> while the condition is discussed.</>}
