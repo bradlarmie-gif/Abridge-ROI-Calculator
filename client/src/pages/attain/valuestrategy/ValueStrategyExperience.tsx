@@ -497,16 +497,18 @@ function Ledger({ groups, partner }: { groups: LedgerGroup[]; partner: string })
                   {active && <span className="flex-none text-[10px] font-bold uppercase tracking-[0.08em] text-[#EA2C00]">Now</span>}
                 </div>
                 {showItems && (g.items.length || g.notes.length) ? (
-                  <ul className="mt-3 space-y-2 pl-[58px]">
+                  <ul className="mt-3 space-y-2 pl-[58px] list-none">
                     {g.items.map((it, i) => (
                       <motion.li
                         key={`${g.label}:${it}`}
                         initial={{ opacity: 0, y: 6, color: "#EA2C00" }}
                         animate={{ opacity: 1, y: 0, color: "#3A342E" }}
                         transition={{ duration: 0.35, color: { duration: 1.6, delay: 0.3 } }}
-                        className="text-[13.5px] leading-snug"
+                        className="flex gap-2.5 text-[13.5px] leading-snug"
                       >
-                        {cap(it)}
+                        {/* a bullet per line, so each answer reads as its own item */}
+                        <span aria-hidden="true" className="flex-none mt-[7px] w-[5px] h-[5px] rounded-full bg-[#B39F87]" />
+                        <span className="min-w-0">{cap(it)}</span>
                       </motion.li>
                     ))}
                     {g.notes.length > 0 && <li><NoteLines notes={g.notes} /></li>}
